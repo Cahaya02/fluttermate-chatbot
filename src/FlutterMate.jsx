@@ -130,18 +130,26 @@ export default function FlutterMate() {
     setLoading(true);
 
     try {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "claude-sonnet-4-6",
-          max_tokens: 1000,
-          system: SYSTEM_PROMPT,
-          messages: newMessages,
-        }),
-      });
+      // Format conversation history untuk Gemini
+      const geminiContents = [
+        { role: "user", parts: [{ text: SYSTEM_PROMPT + "\n\n---\n\nUser: " + newMessages[0].content }] },
+        ...newMessages.slice(1).map((m) => ({
+          role: m.role === "assistant" ? "model" : "user",
+          parts: [{ text: m.content }],
+        })),
+      ];
+
+      const GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"; // Ganti dengan API key dari ai.google.dev
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: geminiContents }),
+        }
+      );
       const data = await res.json();
-      const reply = data.content?.find((b) => b.type === "text")?.text || "Maaf, ada error nih bro 😅";
+      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Maaf, ada error nih bro 😅";
       setMessages([...newMessages, { role: "assistant", content: reply }]);
     } catch (e) {
       setMessages([...newMessages, { role: "assistant", content: "Waduh, koneksi error nih bro. Coba lagi ya! 🙏" }]);
@@ -293,7 +301,7 @@ export default function FlutterMate() {
           </button>
         </div>
         <div style={{ textAlign: "center", fontSize: 11, color: "#4a4a70", marginTop: 8 }}>
-          FlutterMate · Powered by Claude AI · Shift+Enter untuk baris baru
+          FlutterMate · Powered by Gemini AI (Free) · Shift+Enter untuk baris baru
         </div>
       </div>
     </div>
