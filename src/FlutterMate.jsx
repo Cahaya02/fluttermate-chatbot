@@ -112,6 +112,8 @@ export default function FlutterMate() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(true);
+  const [apiKey, setApiKey] = useState("");
+  const [apiKeySet, setApiKeySet] = useState(false);
   const bottomRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -139,7 +141,7 @@ export default function FlutterMate() {
         })),
       ];
 
-      const GEMINI_API_KEY = ""; // Isi dengan API key dari ai.google.dev
+      const GEMINI_API_KEY = apiKey;
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
         {
@@ -167,6 +169,41 @@ export default function FlutterMate() {
   };
 
   const isWelcome = messages.length === 0;
+
+  if (!apiKeySet) {
+    return (
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100vh", background: "#0f0f1a", fontFamily: "'Inter', -apple-system, sans-serif", color: "#e2e8f0", padding: 24 }}>
+        <div style={{ fontSize: 52, marginBottom: 16 }}>🐦</div>
+        <h2 style={{ fontSize: 22, fontWeight: 700, margin: "0 0 8px", background: "linear-gradient(90deg, #6C63FF, #3ECFCF)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+          FlutterMate Setup
+        </h2>
+        <p style={{ color: "#8b8bbd", fontSize: 13, margin: "0 0 28px", textAlign: "center", lineHeight: 1.7 }}>
+          Masukkan Gemini API key kamu untuk mulai.<br />
+          Dapatkan gratis di <a href="https://ai.google.dev" target="_blank" style={{ color: "#6C63FF" }}>ai.google.dev</a>
+        </p>
+        <div style={{ width: "100%", maxWidth: 400 }}>
+          <input
+            type="password"
+            placeholder="AIza..."
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && apiKey.trim()) setApiKeySet(true); }}
+            style={{ width: "100%", padding: "12px 16px", borderRadius: 12, background: "#1a1a2e", border: "1px solid #2a2a50", color: "#e2e8f0", fontSize: 14, outline: "none", boxSizing: "border-box", marginBottom: 12 }}
+          />
+          <button
+            onClick={() => { if (apiKey.trim()) setApiKeySet(true); }}
+            disabled={!apiKey.trim()}
+            style={{ width: "100%", padding: "12px", borderRadius: 12, border: "none", background: apiKey.trim() ? "linear-gradient(135deg, #6C63FF, #5046e4)" : "#2a2a50", color: "#fff", fontSize: 14, fontWeight: 600, cursor: apiKey.trim() ? "pointer" : "not-allowed" }}
+          >
+            Mulai Chat →
+          </button>
+          <p style={{ color: "#4a4a70", fontSize: 11, textAlign: "center", marginTop: 12 }}>
+            API key hanya tersimpan di browser, tidak dikirim ke server manapun.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100vh", background: "#0f0f1a", fontFamily: "'Inter', -apple-system, sans-serif", color: "#e2e8f0" }}>
