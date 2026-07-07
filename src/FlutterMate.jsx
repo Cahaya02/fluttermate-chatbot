@@ -139,7 +139,7 @@ export default function FlutterMate() {
         })),
       ];
 
-      const GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"; // Ganti dengan API key dari ai.google.dev
+      const GEMINI_API_KEY = ""; // Isi dengan API key dari ai.google.dev
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
         {
